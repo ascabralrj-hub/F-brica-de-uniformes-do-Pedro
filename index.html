@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fábrica de Uniformes do Pedro</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --panel-bg: #1e293b;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #020617;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .btn-download {
+    background: var(--accent);
+    color: #020617;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn-download:active {
+    transform: scale(0.96);
+  }
+
+  .stage {
+    background: radial-gradient(circle at center, #1e3a2f 0%, #091510 100%);
+    padding: 14px 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  #kit-svg {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    max-height: 300px;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+  }
+
+  .tabs {
+    display: flex;
+    background: #020617;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .controls-container {
+    flex: 1;
+    padding: 16px;
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  .tab-content {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tab-content.active {
+    display: flex;
+  }
+
+  .control-group {
+    background: var(--panel-bg);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .control-group h3 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .color-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-dark);
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .color-item label {
+    font-size: 0.85rem;
+  }
+
+  input[type="color"] {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+  }
+
+  select, input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-size: 0.95rem;
+  }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .option-btn {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 10px 6px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent);
+    font-weight: bold;
+  }
+
+  .file-upload-label {
+    display: block;
+    background: #334155;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+
+  .preset-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .preset-chip {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .brand-head {display:flex;align-items:center;gap:9px;min-width:0}
+  .brand-head h1 {min-width:0}
+  #app-logo {width:42px;height:42px;object-fit:contain;border-radius:9px;background:#fff;padding:2px}
+  .header-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .btn-secondary {background:#334155;color:#f8fafc}
+  .btn-download {font-size:.78rem;padding:8px 9px}
+  .saved-designs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .saved-card {background:var(--bg-dark);border:1px solid var(--border);border-radius:9px;padding:8px}
+  .saved-card img {width:100%;display:block;border-radius:6px;background:#0b1220}
+  .saved-card strong {display:block;font-size:.8rem;margin:6px 0;overflow-wrap:anywhere}
+  .saved-card button {margin:3px 2px 0 0}
+  .mini-btn {background:#334155;color:#fff;border:0;border-radius:6px;padding:7px 9px;font-size:.75rem}
+  .hint {font-size:.76rem;color:var(--text-muted);line-height:1.4;margin-top:8px}
+  @media(max-width:520px) {
+    header {align-items:flex-start;flex-direction:column}
+    .header-actions {width:100%;justify-content:flex-start}
+    .btn-download {font-size:.74rem}
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-head">
+    <img id="app-logo" alt="Logo personalizada" hidden>
+    <h1>⚽ Fábrica de Uniformes do Pedro</h1>
+  </div>
+  <div class="header-actions">
+    <label class="btn-download btn-secondary" for="logo-upload">🖼️ Logo</label>
+    <input type="file" id="logo-upload" accept="image/*" onchange="handleLogoUpload(event)">
+    <button class="btn-download btn-secondary" onclick="openTab('tab-gallery', document.querySelector('[data-tab=gallery]'))">⭐ Galeria</button>
+    <button class="btn-download" onclick="downloadKit()">📥 Baixar</button>
+  </div>
+</header>
+
+<div class="stage">
+  <svg id="kit-svg" viewBox="0 0 620 390" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <clipPath id="clip-shirt-front">
+        <path d="M 95,42 L 125,30 L 175,30 L 205,42 L 245,88 L 222,115 L 198,92 L 198,205 L 102,205 L 102,92 L 78,115 L 55,88 Z"/>
+      </clipPath>
+      <clipPath id="clip-shirt-back">
+        <path d="M 415,42 L 445,30 L 495,30 L 525,42 L 565,88 L 542,115 L 518,92 L 518,205 L 422,205 L 422,92 L 398,115 L 375,88 Z"/>
+      </clipPath>
+      <clipPath id="clip-crest-classic">
+        <path d="M -16,-18 L 16,-18 L 16,2 C 16,14 0,22 0,22 C 0,22 -16,14 -16,2 Z"/>
+      </clipPath>
+      <clipPath id="clip-crest-circle">
+        <circle cx="0" cy="0" r="19"/>
+      </clipPath>
+      <clipPath id="clip-crest-diamond">
+        <polygon points="0,-21 19,0 0,21 -19,0"/>
+      </clipPath>
+    </defs>
+
+    <text x="150" y="18" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle" letter-spacing="2">FRENTE</text>
+    <text x="470" y="18" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle" letter-spacing="2">COSTAS</text>
+
+    <!-- FRENTE -->
+    <g id="front-view">
+      <g clip-path="url(#clip-shirt-front)">
+        <rect id="front-base" x="50" y="25" width="200" height="190" fill="#ffffff"/>
+        <g id="front-pattern"></g>
+      </g>
+
+      <polygon id="front-cuff-l" points="55,88 78,115 83,109 60,82" fill="#1d4ed8"/>
+      <polygon id="front-cuff-r" points="245,88 222,115 217,109 240,82" fill="#1d4ed8"/>
+
+      <path d="M 95,42 L 125,30 L 175,30 L 205,42 L 245,88 L 222,115 L 198,92 L 198,205 L 102,205 L 102,92 L 78,115 L 55,88 Z" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="102" y1="92" x2="95" y2="42" stroke="#0f172a" stroke-width="1.2" opacity="0.35"/>
+      <line x1="198" y1="92" x2="205" y2="42" stroke="#0f172a" stroke-width="1.2" opacity="0.35"/>
+
+      <path id="front-collar" d="M 125,30 Q 150,54 175,30 L 168,30 Q 150,46 132,30 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.5"/>
+      <path d="M 132,30 Q 150,46 168,30 Z" fill="#0f172a" opacity="0.4"/>
+
+      <g id="brand-logo" transform="translate(123, 74)"></g>
+      <g id="crest-container" transform="translate(177, 74)"></g>
+      <g id="sponsor-container" transform="translate(150, 126)"></g>
+
+      <g transform="translate(0, 212)">
+        <path id="front-shorts" d="M 103,0 L 197,0 L 208,72 L 156,72 L 150,42 L 144,72 L 92,72 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+        <line id="front-shorts-stripe-l" x1="101" y1="4" x2="94" y2="69" stroke="#ffffff" stroke-width="3"/>
+        <line id="front-shorts-stripe-r" x1="199" y1="4" x2="206" y2="69" stroke="#ffffff" stroke-width="3"/>
+        <g id="shorts-crest" transform="translate(182, 52) scale(0.45)"></g>
+      </g>
+
+      <g transform="translate(0, 294)">
+        <rect id="sock-f-l" x="112" y="0" width="22" height="72" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <rect id="sock-f-l-band" x="112" y="8" width="22" height="10" fill="#1d4ed8"/>
+        <rect id="sock-f-r" x="166" y="0" width="22" height="72" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <rect id="sock-f-r-band" x="166" y="8" width="22" height="10" fill="#1d4ed8"/>
+      </g>
+    </g>
+
+    <!-- COSTAS -->
+    <g id="back-view">
+      <g clip-path="url(#clip-shirt-back)">
+        <rect id="back-base" x="370" y="25" width="200" height="190" fill="#ffffff"/>
+        <g id="back-pattern"></g>
+        <rect id="back-number-box" x="432" y="65" width="76" height="105" rx="6" fill="#ffffff" opacity="0"/>
+      </g>
+
+      <polygon id="back-cuff-l" points="375,88 398,115 403,109 380,82" fill="#1d4ed8"/>
+      <polygon id="back-cuff-r" points="565,88 542,115 537,109 560,82" fill="#1d4ed8"/>
+
+      <path d="M 415,42 L 445,30 L 495,30 L 525,42 L 565,88 L 542,115 L 518,92 L 518,205 L 422,205 L 422,92 L 398,115 L 375,88 Z" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="422" y1="92" x2="415" y2="42" stroke="#0f172a" stroke-width="1.2" opacity="0.35"/>
+      <line x1="518" y1="92" x2="525" y2="42" stroke="#0f172a" stroke-width="1.2" opacity="0.35"/>
+
+      <path id="back-collar" d="M 445,30 Q 470,40 495,30 L 490,35 Q 470,43 450,35 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.2"/>
+
+      <text id="back-name-text" x="470" y="66" fill="#1d4ed8" font-size="16" font-weight="900" text-anchor="middle" letter-spacing="1.5" font-family="Impact, Arial Black, sans-serif">PEDRO</text>
+      <text id="back-number-text" x="470" y="148" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.5" font-size="78" font-weight="900" text-anchor="middle" font-family="Impact, Arial Black, sans-serif">10</text>
+      <text id="back-sponsor-text" x="470" y="188" fill="#1d4ed8" font-size="11" font-weight="800" text-anchor="middle" opacity="0.85"></text>
+
+      <g transform="translate(0, 212)">
+        <path id="back-shorts" d="M 423,0 L 517,0 L 528,72 L 476,72 L 470,42 L 464,72 L 412,72 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+        <line id="back-shorts-stripe-l" x1="421" y1="4" x2="414" y2="69" stroke="#ffffff" stroke-width="3"/>
+        <line id="back-shorts-stripe-r" x1="519" y1="4" x2="526" y2="69" stroke="#ffffff" stroke-width="3"/>
+      </g>
+
+      <g transform="translate(0, 294)">
+        <rect id="sock-b-l" x="432" y="0" width="22" height="72" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <rect id="sock-b-l-band" x="432" y="8" width="22" height="10" fill="#1d4ed8"/>
+        <rect id="sock-b-r" x="486" y="0" width="22" height="72" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <rect id="sock-b-r-band" x="486" y="8" width="22" height="10" fill="#1d4ed8"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="openTab('tab-kit', this)">👕 Uniforme</button>
+  <button class="tab-btn" onclick="openTab('tab-crest', this)">🛡️ Escudo</button>
+  <button class="tab-btn" onclick="openTab('tab-sponsor', this)">🏢 Marcas</button>
+  <button class="tab-btn" onclick="openTab('tab-player', this)">🔟 Nome/Nº</button>
+  <button class="tab-btn" data-tab="gallery" onclick="openTab('tab-gallery', this)">⭐ Galeria</button>
+</div>
+
+<div class="controls-container">
+  <!-- ABA 1: UNIFORME -->
+  <div id="tab-kit" class="tab-content active">
+    <div class="control-group">
+      <h3>⚡ Modelos Prontos Rápidos</h3>
+      <div class="preset-bar">
+        <button class="preset-chip" onclick="applyPreset('brasil')">🇧🇷 Brasil</button>
+        <button class="preset-chip" onclick="applyPreset('flamengo')">🔴⚫ Flamengo</button>
+        <button class="preset-chip" onclick="applyPreset('real')">👑 Real Madrid</button>
+        <button class="preset-chip" onclick="applyPreset('barca')">🔵🔴 Barcelona</button>
+        <button class="preset-chip" onclick="applyPreset('city')">🩵 Man City</button>
+        <button class="preset-chip" onclick="applyPreset('juve')">⚪⚫ Juventus</button>
+        <button class="preset-chip" onclick="applyPreset('botafogo')">⭐ Botafogo</button>
+        <button class="preset-chip" onclick="applyPreset('corinthians')">⚫ Corinthians</button>
+        <button class="preset-chip" onclick="applyPreset('palmeiras')">🟢 Palmeiras</button>
+        <button class="preset-chip" onclick="applyPreset('saopaulo')">🔴 São Paulo</button>
+        <button class="preset-chip" onclick="applyPreset('vasco')">⚓ Vasco</button>
+        <button class="preset-chip" onclick="applyPreset('fluminense')">🇭🇺 Fluminense</button>
+        <button class="preset-chip" onclick="applyPreset('gremio')">🔵 Grêmio</button>
+        <button class="preset-chip" onclick="applyPreset('inter')">🔴 Internacional</button>
+        <button class="preset-chip" onclick="applyPreset('atletico')">⚫ Atlético-MG</button>
+        <button class="preset-chip" onclick="applyPreset('santos')">⚪ Santos</button>
+        <button class="preset-chip" onclick="applyPreset('blank')">✨ Criar do zero</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h3>🎨 Estilo da Camisa</h3>
+      <div class="pattern-grid" id="pattern-buttons">
+        <button class="option-btn selected" onclick="setPattern('solid', this)">Lisa</button>
+        <button class="option-btn" onclick="setPattern('vstripes', this)">Listras Verticais</button>
+        <button class="option-btn" onclick="setPattern('hstripes', this)">Listras Horizontais</button>
+        <button class="option-btn" onclick="setPattern('sash', this)">Faixa Diagonal</button>
+        <button class="option-btn" onclick="setPattern('sleeves', this)">Mangas Diferentes</button>
+        <button class="option-btn" onclick="setPattern('half', this)">Meio a Meio</button>
+        <button class="option-btn" onclick="setPattern('gradient', this)">Degradê</button>
+        <button class="option-btn" onclick="setPattern('checker', this)">Quadriculado</button>
+        <button class="option-btn" onclick="setPattern('camo', this)">Camuflado</button>
+        <button class="option-btn" onclick="setPattern('rays', this)">Raios</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h3>🖌️ Cores das Peças</h3>
+      <div class="grid-2">
+        <div class="color-item">
+          <label>Camisa Cor 1</label>
+          <input type="color" id="c-shirt1" value="#ffffff" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Camisa Cor 2</label>
+          <input type="color" id="c-shirt2" value="#1d4ed8" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Gola e Punhos</label>
+          <input type="color" id="c-trim" value="#1d4ed8" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Short</label>
+          <input type="color" id="c-shorts" value="#1d4ed8" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Meião Base</label>
+          <input type="color" id="c-socks" value="#ffffff" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Faixa Meião</label>
+          <input type="color" id="c-socks-band" value="#1d4ed8" oninput="updateKit()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 2: ESCUDO -->
+  <div id="tab-crest" class="tab-content">
+    <div class="control-group">
+      <h3>🌍 Usar Escudo Conhecido ou Foto</h3>
+      <select id="known-crest-select" onchange="selectKnownCrest()">
+        <option value="custom">🛠️ Usar meu Escudo Criado Abaixo</option>
+        <option value="real">👑 Real Madrid (Estilo)</option>
+        <option value="barca">🔵🔴 FC Barcelona (Estilo)</option>
+        <option value="psg">🗼 Paris SG (Estilo)</option>
+        <option value="fla">🔴⚫ Flamengo (Estilo)</option>
+        <option value="brasil">⭐ Seleção Brasil (Estilo)</option>
+        <option value="alnassr">💛💙 Al-Nassr (Estilo)</option>
+        <option value="botafogo">⭐ Botafogo (Estilo)</option>
+        <option value="corinthians">⚫ Corinthians (Estilo)</option>
+        <option value="palmeiras">🟢 Palmeiras (Estilo)</option>
+        <option value="saopaulo">🔴 São Paulo (Estilo)</option>
+        <option value="vasco">⚓ Vasco (Estilo)</option>
+        <option value="fluminense">🇭🇺 Fluminense (Estilo)</option>
+        <option value="gremio">🔵 Grêmio (Estilo)</option>
+        <option value="inter">🔴 Internacional (Estilo)</option>
+        <option value="atletico">⚫ Atlético-MG (Estilo)</option>
+        <option value="santos">⚪ Santos (Estilo)</option>
+      </select>
+
+      <label class="file-upload-label">
+        📁 Escolher Escudo da Galeria do Celular
+        <input type="file" id="crest-upload" accept="image/*" onchange="handleCrestUpload(event)">
+      </label>
+    </div>
+
+    <div class="control-group" id="custom-crest-editor">
+      <h3>🛡️ Criador de Escudo Próprio</h3>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label style="font-size:0.8rem; color:var(--text-muted);">Formato</label>
+          <select id="crest-shape" onchange="updateKit()">
+            <option value="classic">Clássico</option>
+            <option value="circle">Redondo</option>
+            <option value="diamond">Losango</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.8rem; color:var(--text-muted);">Desenho Interno</label>
+          <select id="crest-pattern" onchange="updateKit()">
+            <option value="solid">Liso</option>
+            <option value="stripes">Listrado</option>
+            <option value="half">Dividido</option>
+            <option value="sash">Faixa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 12px;">
+        <div class="color-item">
+          <label>Cor 1</label>
+          <input type="color" id="c-crest1" value="#1d4ed8" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Cor 2</label>
+          <input type="color" id="c-crest2" value="#facc15" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Borda</label>
+          <input type="color" id="c-crest-border" value="#ffffff" oninput="updateKit()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label style="font-size:0.8rem; color:var(--text-muted);">Sigla (até 4 letras)</label>
+          <input type="text" id="crest-text" value="PFC" maxlength="4" oninput="updateKit()">
+        </div>
+        <div>
+          <label style="font-size:0.8rem; color:var(--text-muted);">Estrelas de Título</label>
+          <select id="crest-stars" onchange="updateKit()">
+            <option value="0">Sem estrelas</option>
+            <option value="1">⭐ 1 Estrela</option>
+            <option value="2">⭐⭐ 2 Estrelas</option>
+            <option value="3">⭐⭐⭐ 3 Estrelas</option>
+            <option value="5" selected>⭐⭐⭐⭐⭐ 5 Estrelas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3: MARCAS E PATROCINADORES -->
+  <div id="tab-sponsor" class="tab-content">
+    <div class="control-group">
+      <h3>👟 Marca Esportiva (Peito)</h3>
+      <div class="grid-2">
+        <select id="brand-select" onchange="updateKit()">
+          <option value="nike">Nike (Swoosh)</option>
+          <option value="adidas">Adidas (3 Listras)</option>
+          <option value="puma">PUMA</option>
+          <option value="umbro">Umbro</option>
+          <option value="nb">New Balance</option>
+          <option value="under">Under Armour</option>
+          <option value="kappa">Kappa</option>
+          <option value="hummel">Hummel</option>
+          <option value="none">Sem Marca</option>
+        </select>
+        <div class="color-item">
+          <label>Cor Logo</label>
+          <input type="color" id="c-brand" value="#1d4ed8" oninput="updateKit()">
+        </div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h3>🌐 Patrocinador Master (Frente)</h3>
+      <select id="sponsor-select" onchange="toggleCustomSponsor()" style="margin-bottom: 10px;">
+        <option value="Emirates">✈️ Fly Emirates</option>
+        <option value="Spotify">🎧 Spotify</option>
+        <option value="QATAR">🇶🇦 Qatar Airways</option>
+        <option value="Rakuten">🇯🇵 Rakuten</option>
+        <option value="Jeep">🚙 Jeep</option>
+        <option value="PlayStation">🎮 PlayStation</option>
+        <option value="RedBull">🐂 Red Bull</option>
+        <option value="BETANO">⚽ BETANO</option>
+        <option value="pixbet">Pixbet</option>
+        <option value="mercadolivre">Mercado Livre</option>
+        <option value="bmg">Banco BMG</option>
+        <option value="bwin">bwin</option>
+        <option value="custom">✍️ Escrever Meu Patrocínio</option>
+        <option value="none">Sem Patrocinador</option>
+      </select>
+
+      <input type="text" id="custom-sponsor-input" placeholder="Digite o nome do patrocínio..." style="display:none; margin-bottom:10px;" oninput="updateKit()">
+
+      <div class="color-item">
+        <label>Cor do Patrocinador</label>
+        <input type="color" id="c-sponsor" value="#1d4ed8" oninput="updateKit()">
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 4: NOME E NÚMERO -->
+  <div id="tab-player" class="tab-content">
+    <div class="control-group">
+      <h3>🔟 Personalização das Costas</h3>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label style="font-size:0.8rem; color:var(--text-muted);">Nome do Jogador</label>
+          <input type="text" id="player-name" value="PEDRO" maxlength="14" oninput="updateKit()">
+        </div>
+        <div>
+          <label style="font-size:0.8rem; color:var(--text-muted);">Número (0 a 99)</label>
+          <input type="number" id="player-number" value="10" min="0" max="99" oninput="updateKit()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="color-item">
+          <label>Cor Nome/Número</label>
+          <input type="color" id="c-number" value="#1d4ed8" oninput="updateKit()">
+        </div>
+        <div class="color-item">
+          <label>Borda Número</label>
+          <input type="color" id="c-number-stroke" value="#ffffff" oninput="updateKit()">
+        </div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h3>📦 Caixa Lisa nas Costas (para camisas listradas)</h3>
+      <select id="back-box-select" onchange="updateKit()">
+        <option value="0">Desativada (Transparente)</option>
+        <option value="1">Ativada (Fundo da Cor Principal)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ABA 5: GALERIA -->
+  <div id="tab-gallery" class="tab-content">
+    <div class="control-group">
+      <h3>⭐ Minha Galeria de Uniformes</h3>
+      <p class="hint">Salve seus modelos favoritos neste aparelho. Eles ficam guardados no navegador mesmo depois de fechar o aplicativo.</p>
+      <div class="grid-2" style="margin:12px 0">
+        <input type="text" id="design-name" placeholder="Nome do uniforme (ex.: Meu time)">
+        <button class="option-btn" onclick="saveDesign()">💾 Salvar criação atual</button>
+      </div>
+      <div id="saved-designs" class="saved-designs"></div>
+      <p class="hint" id="gallery-empty">Nenhum uniforme salvo ainda.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentPattern = 'solid';
+  let uploadedCrestDataUrl = null;
+  let uploadedLogoDataUrl = null;
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setPattern(pattern, btn) {
+    currentPattern = pattern;
+    document.querySelectorAll('#pattern-buttons .option-btn').forEach(b => b.classList.remove('selected'));
+    if (btn) btn.classList.add('selected');
+    updateKit();
+  }
+
+  function toggleCustomSponsor() {
+    const val = document.getElementById('sponsor-select').value;
+    const input = document.getElementById('custom-sponsor-input');
+    input.style.display = (val === 'custom') ? 'block' : 'none';
+    updateKit();
+  }
+
+  function handleCrestUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedCrestDataUrl = e.target.result;
+      document.getElementById('known-crest-select').value = 'uploaded';
+      updateKit();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function selectKnownCrest() {
+    uploadedCrestDataUrl = null;
+    updateKit();
+  }
+
+  function generatePatternSVG(offsetX, color2) {
+    let html = '';
+    if (currentPattern === 'vstripes') {
+      for (let x = 75; x <= 215; x += 28) {
+        html += `<rect x="${offsetX + x}" y="25" width="14" height="190" fill="${color2}"/>`;
+      }
+    } else if (currentPattern === 'hstripes') {
+      for (let y = 40; y <= 195; y += 26) {
+        html += `<rect x="${offsetX + 50}" y="${y}" width="200" height="13" fill="${color2}"/>`;
+      }
+    } else if (currentPattern === 'sash') {
+      html += `<polygon points="${offsetX + 85},25 ${offsetX + 125},25 ${offsetX + 215},205 ${offsetX + 175},205" fill="${color2}"/>`;
+    } else if (currentPattern === 'sleeves') {
+      html += `<polygon points="${offsetX + 50},25 ${offsetX + 102},25 ${offsetX + 102},120 ${offsetX + 50},120" fill="${color2}"/>`;
+      html += `<polygon points="${offsetX + 198},25 ${offsetX + 250},25 ${offsetX + 250},120 ${offsetX + 198},120" fill="${color2}"/>`;
+    } else if (currentPattern === 'half') {
+      html += `<rect x="${offsetX + 150}" y="25" width="100" height="190" fill="${color2}"/>`;
+    } else if (currentPattern === 'gradient') {
+      html += `<defs><linearGradient id="shirt-gradient-${offsetX}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${document.getElementById('c-shirt1').value}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs><rect x="${offsetX + 50}" y="25" width="200" height="190" fill="url(#shirt-gradient-${offsetX})"/>`;
+    } else if (currentPattern === 'checker') {
+      for (let x=50; x<250; x+=25) for (let y=25; y<215; y+=25) {
+        if (((x-50)/25 + (y-25)/25) % 2 === 0) html += `<rect x="${offsetX+x}" y="${y}" width="25" height="25" fill="${color2}"/>`;
+      }
+    } else if (currentPattern === 'camo') {
+      const blobs = [[65,45,24,12],[115,65,30,16],[180,42,27,14],[215,95,22,16],[85,125,28,17],[145,155,35,18],[205,180,27,13],[115,190,20,12],[175,95,20,11]];
+      blobs.forEach((b,i) => html += `<ellipse cx="${offsetX+b[0]}" cy="${b[1]}" rx="${b[2]}" ry="${b[3]}" fill="${i%2 ? '#556b2f' : color2}" opacity=".9"/>`);
+    } else if (currentPattern === 'rays') {
+      for (let i=0;i<8;i++) {
+        const x=150+i*13;
+        html += `<polygon points="${offsetX+150},25 ${offsetX+x},25 ${offsetX+150},205" fill="${color2}" opacity=".9"/>`;
+      }
+    }
+    return html;
+  }
+
+  function renderBrand(brand, color) {
+    if (brand === 'none') return '';
+    if (brand === 'nike') {
+      return `<path d="M -10,2 C -6,7 2,6 13,-4 C 3,1 -4,3 -8,0 C -10,-2 -8,-6 -6,-8 C -10,-5 -13,0 -10,2 Z" fill="${color}"/>`;
+    }
+    if (brand === 'adidas') {
+      return `
+        <polygon points="-9,5 -5,5 -7,0 -11,0" fill="${color}"/>
+        <polygon points="-3,5 1,5 -2,-3 -6,-3" fill="${color}"/>
+        <polygon points="3,5 7,5 3,-6 -1,-6" fill="${color}"/>
+        <text x="0" y="11" fill="${color}" font-size="5.5" font-weight="bold" text-anchor="middle" font-family="Arial">adidas</text>
+      `;
+    }
+    if (brand === 'puma') {
+      return `<text x="0" y="4" fill="${color}" font-size="8" font-weight="900" text-anchor="middle" font-family="Arial Black">PUMA</text>`;
+    }
+    if (brand === 'umbro') {
+      return `
+        <polygon points="0,-6 11,0 0,6 -11,0" fill="none" stroke="${color}" stroke-width="2"/>
+        <polygon points="0,-3 6,0 0,3 -6,0" fill="none" stroke="${color}" stroke-width="1.5"/>
+      `;
+    }
+    if (brand === 'nb') {
+      return `<text x="0" y="4" fill="${color}" font-size="10" font-weight="900" font-style="italic" text-anchor="middle" font-family="Arial Black">NB</text>`;
+    }
+    if (brand === 'under') return `<text x="0" y="4" fill="${color}" font-size="9" font-weight="900" text-anchor="middle">UA</text>`;
+    if (brand === 'kappa') return `<text x="0" y="4" fill="${color}" font-size="8" font-weight="900" text-anchor="middle">KAPPA</text>`;
+    if (brand === 'hummel') return `<text x="0" y="4" fill="${color}" font-size="8" font-weight="900" text-anchor="middle">hummel</text>`;
+    return '';
+  }
+
+  function renderSponsor(sponsor, color) {
+    if (sponsor === 'none' || !sponsor) return '';
+    if (sponsor === 'Emirates') {
+      return `
+        <text x="0" y="-2" fill="${color}" font-size="10" font-weight="bold" text-anchor="middle" font-family="Georgia, serif">Fly</text>
+        <text x="0" y="13" fill="${color}" font-size="16" font-weight="900" text-anchor="middle" font-family="Arial Black, sans-serif">Emirates</text>
+      `;
+    }
+    if (sponsor === 'Spotify') {
+      return `
+        <circle cx="-26" cy="2" r="7" fill="${color}"/>
+        <text x="8" y="6" fill="${color}" font-size="14" font-weight="800" text-anchor="middle" font-family="Arial, sans-serif">Spotify</text>
+      `;
+    }
+    if (sponsor === 'QATAR') {
+      return `
+        <text x="0" y="3" fill="${color}" font-size="15" font-weight="900" text-anchor="middle" letter-spacing="1">QATAR</text>
+        <text x="0" y="13" fill="${color}" font-size="7" font-weight="bold" text-anchor="middle" letter-spacing="2">AIRWAYS</text>
+      `;
+    }
+    if (sponsor === 'PlayStation') {
+      return `<text x="0" y="5" fill="${color}" font-size="13" font-weight="900" text-anchor="middle" font-family="Arial Black">PlayStation</text>`;
+    }
+    if (sponsor === 'RedBull') {
+      return `<text x="0" y="6" fill="${color}" font-size="15" font-weight="900" text-anchor="middle" font-family="Arial Black">Red Bull</text>`;
+    }
+    if (sponsor === 'pixbet') sponsor = 'pixbet';
+    if (sponsor === 'mercadolivre') sponsor = 'mercado livre';
+    if (sponsor === 'bmg') sponsor = 'BMG';
+    if (sponsor === 'bwin') sponsor = 'bwin';
+    return `<text x="0" y="6" fill="${color}" font-size="15" font-weight="900" text-anchor="middle" font-family="Arial Black, sans-serif">${sponsor}</text>`;
+  }
+
+  function renderCrest() {
+    const mode = document.getElementById('known-crest-select').value;
+    const editor = document.getElementById('custom-crest-editor');
+    editor.style.opacity = (mode === 'custom') ? '1' : '0.45';
+
+    if (mode === 'uploaded' && uploadedCrestDataUrl) {
+      return `<image href="${uploadedCrestDataUrl}" x="-20" y="-20" width="40" height="40" preserveAspectRatio="xMidYMid meet"/>`;
+    }
+
+    if (mode === 'real') {
+      return `
+        <circle cx="0" cy="2" r="17" fill="#ffffff" stroke="#eab308" stroke-width="2.5"/>
+        <polygon points="-11,-8 11,12 8,15 -14,-5" fill="#2563eb"/>
+        <text x="0" y="6" fill="#eab308" font-size="11" font-weight="900" text-anchor="middle">MCF</text>
+        <polygon points="-8,-16 0,-22 8,-16 6,-13 -6,-13" fill="#eab308"/>
+      `;
+    }
+    if (mode === 'barca') {
+      return `
+        <path d="M -16,-16 L 16,-16 L 16,2 C 16,13 0,20 0,20 C 0,20 -16,13 -16,2 Z" fill="#a50044" stroke="#eab308" stroke-width="2"/>
+        <rect x="-14" y="-14" width="14" height="14" fill="#ffffff"/>
+        <rect x="-9" y="-14" width="4" height="14" fill="#dc2626"/>
+        <rect x="-14" y="-9" width="14" height="4" fill="#dc2626"/>
+        <rect x="0" y="-14" width="14" height="14" fill="#eab308"/>
+        <rect x="-15" y="0" width="30" height="4" fill="#eab308"/>
+        <text x="0" y="3.5" fill="#000" font-size="4.5" font-weight="bold" text-anchor="middle">FCB</text>
+      `;
+    }
+    if (mode === 'psg') {
+      return `
+        <circle cx="0" cy="0" r="18" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/>
+        <polygon points="0,-12 -7,10 7,10" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="0" y="-13" fill="#ffffff" font-size="4.5" font-weight="bold" text-anchor="middle">PARIS</text>
+      `;
+    }
+    if (mode === 'fla') {
+      return `
+        <path d="M -16,-18 L 16,-18 L 16,2 C 16,14 0,21 0,21 C 0,21 -16,14 -16,2 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>
+        <rect x="-15" y="-10" width="30" height="5" fill="#09090b"/>
+        <rect x="-15" y="0" width="30" height="5" fill="#09090b"/>
+        <rect x="-15" y="10" width="30" height="5" fill="#09090b"/>
+        <rect x="-15" y="-17" width="15" height="15" fill="#dc2626"/>
+        <text x="-7.5" y="-6" fill="#ffffff" font-size="7" font-weight="900" text-anchor="middle">CRF</text>
+      `;
+    }
+    if (mode === 'brasil') {
+      return `
+        <path d="M -16,-17 L 16,-17 L 16,2 C 16,14 0,21 0,21 C 0,21 -16,14 -16,2 Z" fill="#16a34a" stroke="#facc15" stroke-width="2.5"/>
+        <polygon points="0,-12 12,0 0,12 -12,0" fill="#facc15"/>
+        <circle cx="0" cy="0" r="6" fill="#1d4ed8"/>
+        <text x="0" y="-19" fill="#facc15" font-size="6" text-anchor="middle">★★★★★</text>
+      `;
+    }
+    if (mode === 'alnassr') {
+      return `
+        <circle cx="0" cy="0" r="18" fill="#facc15" stroke="#1d4ed8" stroke-width="2.5"/>
+        <circle cx="0" cy="0" r="11" fill="#1d3a8a"/>
+        <text x="0" y="3" fill="#facc15" font-size="6.5" font-weight="900" text-anchor="middle">NASSR</text>
+      `;
+    }
+    const crestLooks = {
+      botafogo: `<path d="M0,-19 L5,-4 L20,-4 L8,5 L12,20 L0,11 L-12,20 L-8,5 L-20,-4 L-5,-4 Z" fill="#fff" stroke="#111" stroke-width="1.5"/>`,
+      corinthians: `<circle r="18" fill="#fff" stroke="#111" stroke-width="2.5"/><text y="3" text-anchor="middle" font-size="8" font-weight="900" fill="#111">SCCP</text>`,
+      palmeiras: `<circle r="18" fill="#087443" stroke="#fff" stroke-width="2"/><circle r="11" fill="none" stroke="#fff"/><text y="3" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">P</text>`,
+      saopaulo: `<path d="M-18,-16 L18,-16 L18,4 L0,20 L-18,4 Z" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M-16,-14 L16,-14 L0,1 Z" fill="#dc2626"/><path d="M-16,-14 L0,1 L-16,4 Z" fill="#111"/><text y="11" text-anchor="middle" font-size="6" font-weight="900" fill="#111">SPFC</text>`,
+      vasco: `<path d="M-18,-16 L18,-16 L18,5 Q0,22 -18,5 Z" fill="#111" stroke="#fff" stroke-width="2"/><path d="M-14,-4 L14,-4" stroke="#fff" stroke-width="4"/><text y="9" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">VASCO</text>`,
+      fluminense: `<path d="M-17,-17 L17,-17 L17,4 Q0,21 -17,4 Z" fill="#7f1d1d" stroke="#15803d" stroke-width="3"/><text y="4" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">FFC</text>`,
+      gremio: `<circle r="18" fill="#fff" stroke="#111" stroke-width="2"/><circle r="13" fill="#1d4ed8" stroke="#111"/><text y="3" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">GRÊMIO</text>`,
+      inter: `<circle r="18" fill="#dc2626" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">SCI</text>`,
+      atletico: `<path d="M-16,-18 L16,-18 L16,4 Q0,22 -16,4 Z" fill="#111" stroke="#fff" stroke-width="2"/><path d="M-12,-12 L12,12 M-12,0 L0,12 M0,-12 L12,0" stroke="#fff" stroke-width="2"/><text y="7" text-anchor="middle" font-size="6" font-weight="900" fill="#fff">CAM</text>`,
+      santos: `<circle r="18" fill="#fff" stroke="#111" stroke-width="2"/><text y="4" text-anchor="middle" font-size="9" font-weight="900" fill="#111">SFC</text>`
+    };
+    if (crestLooks[mode]) return crestLooks[mode];
+
+    const shape = document.getElementById('crest-shape').value;
+    const pat = document.getElementById('crest-pattern').value;
+    const c1 = document.getElementById('c-crest1').value;
+    const c2 = document.getElementById('c-crest2').value;
+    const cb = document.getElementById('c-crest-border').value;
+    const text = document.getElementById('crest-text').value.toUpperCase();
+    const stars = parseInt(document.getElementById('crest-stars').value);
+
+    let clipId = 'clip-crest-classic';
+    let borderShape = `<path d="M -16,-18 L 16,-18 L 16,2 C 16,14 0,22 0,22 C 0,22 -16,14 -16,2 Z" fill="none" stroke="${cb}" stroke-width="2.5"/>`;
+
+    if (shape === 'circle') {
+      clipId = 'clip-crest-circle';
+      borderShape = `<circle cx="0" cy="0" r="19" fill="none" stroke="${cb}" stroke-width="2.5"/>`;
+    } else if (shape === 'diamond') {
+      clipId = 'clip-crest-diamond';
+      borderShape = `<polygon points="0,-21 19,0 0,21 -19,0" fill="none" stroke="${cb}" stroke-width="2.5"/>`;
+    }
+
+    let innerPat = `<rect x="-25" y="-25" width="50" height="50" fill="${c1}"/>`;
+    if (pat === 'stripes') {
+      innerPat += `
+        <rect x="-15" y="-25" width="6" height="50" fill="${c2}"/>
+        <rect x="-3" y="-25" width="6" height="50" fill="${c2}"/>
+        <rect x="9" y="-25" width="6" height="50" fill="${c2}"/>
+      `;
+    } else if (pat === 'half') {
+      innerPat += `<rect x="0" y="-25" width="25" height="50" fill="${c2}"/>`;
+    } else if (pat === 'sash') {
+      innerPat += `<polygon points="-22,-15 -14,-22 22,15 14,22" fill="${c2}"/>`;
+    }
+
+    let starsStr = '★'.repeat(stars);
+    let starsHtml = stars > 0 ? `<text x="0" y="-22" fill="#facc15" stroke="#0f172a" stroke-width="0.4" font-size="6.5" text-anchor="middle">${starsStr}</text>` : '';
+
+    return `
+      ${starsHtml}
+      <g clip-path="url(#${clipId})">
+        ${innerPat}
+      </g>
+      ${borderShape}
+      <text x="0" y="4" fill="#ffffff" stroke="#0f172a" stroke-width="0.8" font-size="9.5" font-weight="900" text-anchor="middle" font-family="Arial Black, sans-serif">${text}</text>
+    `;
+  }
+
+  function updateKit() {
+    const shirt1 = document.getElementById('c-shirt1').value;
+    const shirt2 = document.getElementById('c-shirt2').value;
+    const trim = document.getElementById('c-trim').value;
+    const shorts = document.getElementById('c-shorts').value;
+    const socks = document.getElementById('c-socks').value;
+    const socksBand = document.getElementById('c-socks-band').value;
+
+    document.getElementById('front-base').setAttribute('fill', shirt1);
+    document.getElementById('back-base').setAttribute('fill', shirt1);
+
+    document.getElementById('front-pattern').innerHTML = generatePatternSVG(0, shirt2);
+    document.getElementById('back-pattern').innerHTML = generatePatternSVG(320, shirt2);
+
+    document.getElementById('front-collar').setAttribute('fill', trim);
+    document.getElementById('back-collar').setAttribute('fill', trim);
+    document.getElementById('front-cuff-l').setAttribute('fill', trim);
+    document.getElementById('front-cuff-r').setAttribute('fill', trim);
+    document.getElementById('back-cuff-l').setAttribute('fill', trim);
+    document.getElementById('back-cuff-r').setAttribute('fill', trim);
+
+    document.getElementById('front-shorts').setAttribute('fill', shorts);
+    document.getElementById('back-shorts').setAttribute('fill', shorts);
+    document.getElementById('front-shorts-stripe-l').setAttribute('stroke', shirt1);
+    document.getElementById('front-shorts-stripe-r').setAttribute('stroke', shirt1);
+    document.getElementById('back-shorts-stripe-l').setAttribute('stroke', shirt1);
+    document.getElementById('back-shorts-stripe-r').setAttribute('stroke', shirt1);
+
+    ['sock-f-l', 'sock-f-r', 'sock-b-l', 'sock-b-r'].forEach(id => {
+      document.getElementById(id).setAttribute('fill', socks);
+    });
+    ['sock-f-l-band', 'sock-f-r-band', 'sock-b-l-band', 'sock-b-r-band'].forEach(id => {
+      document.getElementById(id).setAttribute('fill', socksBand);
+    });
+
+    const brand = document.getElementById('brand-select').value;
+    const brandColor = document.getElementById('c-brand').value;
+    document.getElementById('brand-logo').innerHTML = renderBrand(brand, brandColor);
+
+    let sponsor = document.getElementById('sponsor-select').value;
+    if (sponsor === 'custom') {
+      sponsor = document.getElementById('custom-sponsor-input').value;
+    }
+    const sponsorColor = document.getElementById('c-sponsor').value;
+    document.getElementById('sponsor-container').innerHTML = renderSponsor(sponsor, sponsorColor);
+    document.getElementById('back-sponsor-text').textContent = (sponsor !== 'none') ? sponsor.toUpperCase() : '';
+    document.getElementById('back-sponsor-text').setAttribute('fill', document.getElementById('c-number').value);
+
+    const crestHTML = renderCrest();
+    document.getElementById('crest-container').innerHTML = crestHTML;
+    document.getElementById('shorts-crest').innerHTML = crestHTML;
+
+    const pName = document.getElementById('player-name').value.toUpperCase();
+    const pNum = document.getElementById('player-number').value;
+    const numColor = document.getElementById('c-number').value;
+    const numStroke = document.getElementById('c-number-stroke').value;
+    const boxOp = document.getElementById('back-box-select').value;
+
+    const nameEl = document.getElementById('back-name-text');
+    nameEl.textContent = pName;
+    nameEl.setAttribute('fill', numColor);
+
+    const numEl = document.getElementById('back-number-text');
+    numEl.textContent = pNum;
+    numEl.setAttribute('fill', numColor);
+    numEl.setAttribute('stroke', numStroke);
+
+    const backBox = document.getElementById('back-number-box');
+    backBox.setAttribute('fill', shirt1);
+    backBox.setAttribute('opacity', boxOp);
+  }
+
+  function applyPreset(team) {
+    if (team === 'brasil') {
+      document.getElementById('c-shirt1').value = '#facc15';
+      document.getElementById('c-shirt2').value = '#16a34a';
+      document.getElementById('c-trim').value = '#16a34a';
+      document.getElementById('c-shorts').value = '#1d4ed8';
+      document.getElementById('c-socks').value = '#ffffff';
+      document.getElementById('c-socks-band').value = '#16a34a';
+      document.getElementById('c-brand').value = '#16a34a';
+      document.getElementById('c-number').value = '#16a34a';
+      document.getElementById('c-number-stroke').value = '#ffffff';
+      document.getElementById('known-crest-select').value = 'brasil';
+      document.getElementById('sponsor-select').value = 'none';
+      setPattern('solid');
+    } else if (team === 'flamengo') {
+      document.getElementById('c-shirt1').value = '#dc2626';
+      document.getElementById('c-shirt2').value = '#09090b';
+      document.getElementById('c-trim').value = '#09090b';
+      document.getElementById('c-shorts').value = '#ffffff';
+      document.getElementById('c-socks').value = '#dc2626';
+      document.getElementById('c-socks-band').value = '#09090b';
+      document.getElementById('c-brand').value = '#ffffff';
+      document.getElementById('c-sponsor').value = '#ffffff';
+      document.getElementById('c-number').value = '#ffffff';
+      document.getElementById('c-number-stroke').value = '#09090b';
+      document.getElementById('known-crest-select').value = 'fla';
+      document.getElementById('brand-select').value = 'adidas';
+      document.getElementById('sponsor-select').value = 'BETANO';
+      setPattern('hstripes');
+    } else if (team === 'real') {
+      document.getElementById('c-shirt1').value = '#ffffff';
+      document.getElementById('c-shirt2').value = '#eab308';
+      document.getElementById('c-trim').value = '#1e3a8a';
+      document.getElementById('c-shorts').value = '#ffffff';
+      document.getElementById('c-socks').value = '#ffffff';
+      document.getElementById('c-socks-band').value = '#eab308';
+      document.getElementById('c-brand').value = '#1e3a8a';
+      document.getElementById('c-sponsor').value = '#1e3a8a';
+      document.getElementById('c-number').value = '#1e3a8a';
+      document.getElementById('c-number-stroke').value = '#eab308';
+      document.getElementById('known-crest-select').value = 'real';
+      document.getElementById('brand-select').value = 'adidas';
+      document.getElementById('sponsor-select').value = 'Emirates';
+      setPattern('solid');
+    } else if (team === 'barca') {
+      document.getElementById('c-shirt1').value = '#1e3a8a';
+      document.getElementById('c-shirt2').value = '#991b1b';
+      document.getElementById('c-trim').value = '#991b1b';
+      document.getElementById('c-shorts').value = '#1e3a8a';
+      document.getElementById('c-socks').value = '#1e3a8a';
+      document.getElementById('c-socks-band').value = '#991b1b';
+      document.getElementById('c-brand').value = '#facc15';
+      document.getElementById('c-sponsor').value = '#facc15';
+      document.getElementById('c-number').value = '#facc15';
+      document.getElementById('c-number-stroke').value = '#000000';
+      document.getElementById('known-crest-select').value = 'barca';
+      document.getElementById('brand-select').value = 'nike';
+      document.getElementById('sponsor-select').value = 'Spotify';
+      setPattern('half');
+    } else if (team === 'city') {
+      document.getElementById('c-shirt1').value = '#7dd3fc';
+      document.getElementById('c-shirt2').value = '#ffffff';
+      document.getElementById('c-trim').value = '#ffffff';
+      document.getElementById('c-shorts').value = '#ffffff';
+      document.getElementById('c-socks').value = '#7dd3fc';
+      document.getElementById('c-socks-band').value = '#ffffff';
+      document.getElementById('c-brand').value = '#1e3a8a';
+      document.getElementById('c-sponsor').value = '#1e3a8a';
+      document.getElementById('c-number').value = '#1e3a8a';
+      document.getElementById('c-number-stroke').value = '#ffffff';
+      document.getElementById('brand-select').value = 'puma';
+      document.getElementById('sponsor-select').value = 'Emirates';
+      setPattern('solid');
+    } else if (team === 'juve') {
+      document.getElementById('c-shirt1').value = '#ffffff';
+      document.getElementById('c-shirt2').value = '#09090b';
+      document.getElementById('c-trim').value = '#09090b';
+      document.getElementById('c-shorts').value = '#09090b';
+      document.getElementById('c-socks').value = '#09090b';
+      document.getElementById('c-socks-band').value = '#ffffff';
+      document.getElementById('c-brand').value = '#eab308';
+      document.getElementById('c-sponsor').value = '#eab308';
+      document.getElementById('c-number').value = '#eab308';
+      document.getElementById('c-number-stroke').value = '#000000';
+      document.getElementById('brand-select').value = 'adidas';
+      document.getElementById('sponsor-select').value = 'Jeep';
+      setPattern('vstripes');
+    } else {
+      const teams = {
+        botafogo: ['#111111','#ffffff','#ffffff','#111111','#111111','#ffffff','botafogo','nike','none','vstripes'],
+        corinthians: ['#ffffff','#111111','#111111','#111111','#ffffff','#111111','corinthians','nike','none','solid'],
+        palmeiras: ['#087443','#ffffff','#ffffff','#087443','#087443','#ffffff','palmeiras','puma','Crefisa','solid'],
+        saopaulo: ['#ffffff','#dc2626','#111111','#111111','#ffffff','#dc2626','saopaulo','adidas','BETANO','half'],
+        vasco: ['#111111','#ffffff','#ffffff','#111111','#111111','#ffffff','vasco','kappa','BETANO','sash'],
+        fluminense: ['#7f1d1d','#15803d','#ffffff','#7f1d1d','#7f1d1d','#15803d','fluminense','umbro','BETANO','vstripes'],
+        gremio: ['#1d4ed8','#111111','#ffffff','#111111','#1d4ed8','#ffffff','gremio','umbro','none','hstripes'],
+        inter: ['#dc2626','#ffffff','#ffffff','#dc2626','#dc2626','#ffffff','inter','adidas','none','solid'],
+        atletico: ['#111111','#ffffff','#ffffff','#111111','#111111','#ffffff','atletico','adidas','BETANO','vstripes'],
+        santos: ['#ffffff','#111111','#111111','#ffffff','#ffffff','#111111','santos','umbro','none','solid']
+      };
+      if (team === 'blank') {
+        document.getElementById('c-shirt1').value = '#ffffff';
+        document.getElementById('c-shirt2').value = '#2563eb';
+        document.getElementById('c-trim').value = '#2563eb';
+        document.getElementById('c-shorts').value = '#ffffff';
+        document.getElementById('c-socks').value = '#ffffff';
+        document.getElementById('c-socks-band').value = '#2563eb';
+        document.getElementById('known-crest-select').value = 'custom';
+        document.getElementById('crest-text').value = 'PFC';
+        document.getElementById('brand-select').value = 'none';
+        document.getElementById('sponsor-select').value = 'none';
+        setPattern('solid');
+      } else if (teams[team]) {
+        const t = teams[team];
+        ['c-shirt1','c-shirt2','c-trim','c-shorts','c-socks','c-socks-band'].forEach((id,i)=>document.getElementById(id).value=t[i]);
+        document.getElementById('known-crest-select').value = t[6];
+        document.getElementById('brand-select').value = t[7];
+        document.getElementById('sponsor-select').value = t[8];
+        document.getElementById('c-brand').value = t[2];
+        document.getElementById('c-sponsor').value = '#ffffff';
+        document.getElementById('c-number').value = '#ffffff';
+        document.getElementById('c-number-stroke').value = '#111111';
+        setPattern(t[9]);
+      }
+    }
+    toggleCustomSponsor();
+    updateKit();
+  }
+
+  function downloadKit() {
+    const svg = document.getElementById('kit-svg');
+    const serializer = new XMLSerializer();
+    let source = serializer.serializeToString(svg);
+
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+      source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240;
+    canvas.height = 780;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const img = new Image();
+    const svgBlob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = function() {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      const pName = document.getElementById('player-name').value || 'uniforme';
+      const a = document.createElement('a');
+      a.download = `uniforme-${pName.toLowerCase()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    img.src = url;
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedLogoDataUrl = e.target.result;
+      const img = document.getElementById('app-logo');
+      img.src = uploadedLogoDataUrl;
+      img.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function svgDataUrl() {
+    const svg = new XMLSerializer().serializeToString(document.getElementById('kit-svg'));
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function getDesignState() {
+    const state = { pattern: currentPattern, fields: {} };
+    document.querySelectorAll('input[id],select[id]').forEach(el => {
+      if (el.type === 'file') return;
+      state.fields[el.id] = el.value;
+    });
+    state.crest = uploadedCrestDataUrl;
+    return state;
+  }
+
+  function applyDesignState(state) {
+    if (!state || !state.fields) return;
+    Object.entries(state.fields).forEach(([id,value]) => {
+      const el = document.getElementById(id);
+      if (el && el.type !== 'file') el.value = value;
+    });
+    uploadedCrestDataUrl = state.crest || null;
+    currentPattern = state.pattern || 'solid';
+    document.querySelectorAll('#pattern-buttons .option-btn').forEach(b => {
+      b.classList.toggle('selected', b.getAttribute('onclick').includes("'" + currentPattern + "'"));
+    });
+    toggleCustomSponsor();
+    updateKit();
+  }
+
+  function readGallery() {
+    try { return JSON.parse(localStorage.getItem('pedro-kit-gallery') || '[]'); }
+    catch(e) { return []; }
+  }
+
+  function saveDesign() {
+    const name = (document.getElementById('design-name').value || 'Meu uniforme').trim();
+    const gallery = readGallery();
+    gallery.unshift({ id: Date.now(), name, state: getDesignState(), preview: svgDataUrl() });
+    try {
+      localStorage.setItem('pedro-kit-gallery', JSON.stringify(gallery.slice(0,30)));
+      renderGallery();
+      document.getElementById('design-name').value = '';
+      alert('Uniforme salvo na sua galeria!');
+    } catch(e) {
+      alert('Não foi possível salvar. A galeria do navegador pode estar sem espaço; tente remover alguns modelos.');
+    }
+  }
+
+  function renderGallery() {
+    const gallery = readGallery();
+    const holder = document.getElementById('saved-designs');
+    const empty = document.getElementById('gallery-empty');
+    if (!holder) return;
+    holder.innerHTML = '';
+    empty.style.display = gallery.length ? 'none' : 'block';
+    gallery.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'saved-card';
+      const img = document.createElement('img');
+      img.src = item.preview;
+      img.alt = item.name;
+      const title = document.createElement('strong');
+      title.textContent = item.name;
+      const load = document.createElement('button');
+      load.className = 'mini-btn'; load.textContent = 'Abrir';
+      load.onclick = () => applyDesignState(item.state);
+      const del = document.createElement('button');
+      del.className = 'mini-btn'; del.textContent = 'Excluir';
+      del.onclick = () => {
+        localStorage.setItem('pedro-kit-gallery', JSON.stringify(readGallery().filter(x => x.id !== item.id)));
+        renderGallery();
+      };
+      card.append(img,title,load,del);
+      holder.appendChild(card);
+    });
+  }
+
+  updateKit();
+  renderGallery();
+</script>
+</body>
+</html>
